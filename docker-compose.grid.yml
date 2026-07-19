@@ -53,6 +53,7 @@ services:
     container_name: quality-forge-chrome-video
     depends_on:
       - chrome
+    stop_grace_period: 30s
     volumes:
       - ./artifacts/videos:/videos
     environment:
@@ -65,6 +66,7 @@ services:
     container_name: quality-forge-firefox-video
     depends_on:
       - firefox
+    stop_grace_period: 30s
     volumes:
       - ./artifacts/videos:/videos
     environment:
