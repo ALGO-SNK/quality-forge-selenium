@@ -1,0 +1,50 @@
+services:
+  selenium-hub:
+    image: selenium/hub:4.38.0-20251101
+    container_name: quality-forge-hub
+    ports:
+      - "4442:4442"
+      - "4443:4443"
+      - "4444:4444"
+
+  chrome:
+    image: selenium/node-chrome:4.38.0-20251101
+    shm_size: 2gb
+    depends_on: [selenium-hub]
+    environment:
+      SE_EVENT_BUS_HOST: selenium-hub
+      SE_EVENT_BUS_PUBLISH_PORT: 4442
+      SE_EVENT_BUS_SUBSCRIBE_PORT: 4443
+      SE_NODE_MAX_SESSIONS: 1
+      SE_NODE_OVERRIDE_MAX_SESSIONS: "false"
+
+  firefox:
+    image: selenium/node-firefox:4.38.0-20251101
+    shm_size: 2gb
+    depends_on: [selenium-hub]
+    environment:
+      SE_EVENT_BUS_HOST: selenium-hub
+      SE_EVENT_BUS_PUBLISH_PORT: 4442
+      SE_EVENT_BUS_SUBSCRIBE_PORT: 4443
+      SE_NODE_MAX_SESSIONS: 1
+      SE_NODE_OVERRIDE_MAX_SESSIONS: "false"
+
+  chrome-video:
+    image: selenium/video:ffmpeg-8.0-20251101
+    depends_on: [chrome]
+    volumes:
+      - ./target/artifacts/videos:/videos
+    environment:
+      DISPLAY_CONTAINER_NAME: chrome
+      SE_NODE_GRID_URL: http://selenium-hub:4444
+      SE_VIDEO_FILE_NAME: auto
+
+  firefox-video:
+    image: selenium/video:ffmpeg-8.0-20251101
+    depends_on: [firefox]
+    volumes:
+      - ./target/artifacts/videos:/videos
+    environment:
+      DISPLAY_CONTAINER_NAME: firefox
+      SE_NODE_GRID_URL: http://selenium-hub:4444
+      SE_VIDEO_FILE_NAME: auto

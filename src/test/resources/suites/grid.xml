@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Quality Forge - Grid" parallel="tests" thread-count="4" data-provider-thread-count="4">
+    <listeners>
+        <listener class-name="dev.snk.quality.listener.ParallelSuiteConfigurer"/>
+        <listener class-name="dev.snk.quality.report.ExecutionReportReporter"/>
+    </listeners>
+    <test name="Chrome">
+        <parameter name="browser" value="chrome"/>
+        <packages><package name="dev.snk.quality.test"/></packages>
+    </test>
+    <test name="Firefox">
+        <parameter name="browser" value="firefox"/>
+        <packages><package name="dev.snk.quality.test"/></packages>
+    </test>
+</suite>

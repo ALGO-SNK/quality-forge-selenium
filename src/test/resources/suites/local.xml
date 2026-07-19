@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Quality Forge - Local" parallel="methods" thread-count="4" data-provider-thread-count="4">
+    <listeners>
+        <listener class-name="dev.snk.quality.listener.ParallelSuiteConfigurer"/>
+        <listener class-name="dev.snk.quality.report.ExecutionReportReporter"/>
+    </listeners>
+    <test name="SauceDemo UI">
+        <packages>
+            <package name="dev.snk.quality.test"/>
+        </packages>
+    </test>
+</suite>

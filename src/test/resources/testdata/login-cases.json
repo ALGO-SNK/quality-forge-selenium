@@ -1,0 +1,42 @@
+[
+  {
+    "id": "LOGIN-001",
+    "description": "Standard user can sign in",
+    "username": "standard_user",
+    "password": "secret_sauce",
+    "expectedTitle": "Products",
+    "expectedError": ""
+  },
+  {
+    "id": "LOGIN-002",
+    "description": "Locked user receives the service message",
+    "username": "locked_out_user",
+    "password": "secret_sauce",
+    "expectedTitle": "",
+    "expectedError": "Epic sadface: Sorry, this user has been locked out."
+  },
+  {
+    "id": "LOGIN-003",
+    "description": "Blank username is rejected",
+    "username": "",
+    "password": "secret_sauce",
+    "expectedTitle": "",
+    "expectedError": "Epic sadface: Username is required"
+  },
+  {
+    "id": "LOGIN-004",
+    "description": "Blank password is rejected",
+    "username": "standard_user",
+    "password": "",
+    "expectedTitle": "",
+    "expectedError": "Epic sadface: Password is required"
+  },
+  {
+    "id": "LOGIN-005",
+    "description": "Unknown credentials are rejected",
+    "username": "unknown_user",
+    "password": "wrong_password",
+    "expectedTitle": "",
+    "expectedError": "Epic sadface: Username and password do not match any user in this service"
+  }
+]
