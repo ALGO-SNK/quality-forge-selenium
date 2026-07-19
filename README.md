@@ -35,6 +35,8 @@ flowchart TD
 ```
 
 Framework code intentionally lives under `src/test/java`: it is test infrastructure, not production application code.
+For the reasoning behind the layers and a test's journey through them, read
+[`docs/FRAMEWORK_WALKTHROUGH.md`](docs/FRAMEWORK_WALKTHROUGH.md).
 
 ## Prerequisites
 
@@ -73,11 +75,13 @@ TEST_GROUPS=regression THREADS=4 scripts/run-grid.sh
 Equivalent manual execution:
 
 ```bash
-mkdir -p target/artifacts/videos
-chmod a+rwx target/artifacts/videos
+mkdir -p artifacts/videos artifacts/grid-logs
+chmod a+rwx artifacts/videos
 docker compose -f docker-compose.grid.yml up -d
 bash scripts/wait-for-grid.sh
 mvn clean test -DsuiteXmlFile=grid.xml -Drun.mode=grid -Dheadless=false
+docker compose -f docker-compose.grid.yml stop -t 30 chrome-video firefox-video
+docker compose -f docker-compose.grid.yml logs --no-color > artifacts/grid-logs/selenium-grid.log
 docker compose -f docker-compose.grid.yml down --remove-orphans
 ```
 
@@ -97,7 +101,8 @@ screen. Add node/video pairs or scale the topology when higher concurrency is mo
 | Browser console | `target/artifacts/browser-logs/` | Per-test when the driver exposes browser logs |
 | Framework log | `target/artifacts/logs/framework.log` | Rolling, thread-labelled Logback output |
 | WebDriver trace | `target/artifacts/traces/` | Per-test Selenium command/event timeline |
-| Grid recordings | `target/artifacts/videos/` | MP4, created by Selenium video sidecars |
+| Grid recordings | `artifacts/videos/` | MP4, finalized by Selenium video sidecars before Grid shutdown |
+| Grid container logs | `artifacts/grid-logs/selenium-grid.log` | Hub, node, and video-sidecar diagnostics |
 
 Generate or open Allure after a test run:
 
