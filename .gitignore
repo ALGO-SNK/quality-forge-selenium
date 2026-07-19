@@ -3,6 +3,7 @@
 *.iml
 .allure/
 target/
+artifacts/
 allure-results/
 *.log
 .env
