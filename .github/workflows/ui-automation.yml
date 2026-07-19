@@ -92,8 +92,10 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: maven
-      - name: Prepare video directory
-        run: mkdir -p target/artifacts/videos && chmod a+rwx target/artifacts/videos
+      - name: Prepare Grid artifact directories
+        run: |
+          mkdir -p artifacts/videos artifacts/grid-logs
+          chmod a+rwx artifacts/videos
       - name: Start Selenium Grid
         run: docker compose -f docker-compose.grid.yml up -d
       - name: Wait for Grid readiness
@@ -118,6 +120,23 @@ jobs:
         if: always()
         continue-on-error: true
         run: mvn --batch-mode --no-transfer-progress -DskipTests allure:report
+      - name: Capture Grid logs and finalize videos
+        if: always()
+        run: |
+          docker compose -f docker-compose.grid.yml stop -t 30 chrome-video firefox-video || true
+          docker compose -f docker-compose.grid.yml logs --no-color > artifacts/grid-logs/selenium-grid.log 2>&1 || true
+      - name: Verify Grid video recordings
+        id: videos
+        if: always()
+        continue-on-error: true
+        shell: bash
+        run: |
+          mapfile -t videos < <(find artifacts/videos -type f -name '*.mp4' -size +0c -print)
+          if (( ${#videos[@]} == 0 )); then
+            echo "No non-empty Grid video recordings were produced." >&2
+            exit 1
+          fi
+          printf 'Verified video: %s\n' "${videos[@]}"
       - name: Stop Grid
         if: always()
         run: docker compose -f docker-compose.grid.yml down --remove-orphans
@@ -132,6 +151,8 @@ jobs:
             target/reports/
             target/artifacts/
             target/allure-results/
-      - name: Fail workflow when tests failed
-        if: steps.tests.outcome == 'failure'
+            artifacts/videos/
+            artifacts/grid-logs/
+      - name: Fail workflow when tests or video recording failed
+        if: steps.tests.outcome == 'failure' || steps.videos.outcome == 'failure'
         run: exit 1
