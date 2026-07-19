@@ -6,11 +6,25 @@ services:
       - "4442:4442"
       - "4443:4443"
       - "4444:4444"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/bin/check-grid.sh --host 0.0.0.0 --port 4444"
+        ]
+      interval: 10s
+      timeout: 10s
+      retries: 10
 
   chrome:
     image: selenium/node-chrome:4.38.0-20251101
+    container_name: quality-forge-chrome
     shm_size: 2gb
-    depends_on: [selenium-hub]
+    ports:
+      - "7901:7900"
+    depends_on:
+      selenium-hub:
+        condition: service_healthy
     environment:
       SE_EVENT_BUS_HOST: selenium-hub
       SE_EVENT_BUS_PUBLISH_PORT: 4442
@@ -20,8 +34,13 @@ services:
 
   firefox:
     image: selenium/node-firefox:4.38.0-20251101
+    container_name: quality-forge-firefox
     shm_size: 2gb
-    depends_on: [selenium-hub]
+    ports:
+      - "7902:7900"
+    depends_on:
+      selenium-hub:
+        condition: service_healthy
     environment:
       SE_EVENT_BUS_HOST: selenium-hub
       SE_EVENT_BUS_PUBLISH_PORT: 4442
@@ -31,9 +50,11 @@ services:
 
   chrome-video:
     image: selenium/video:ffmpeg-8.0-20251101
-    depends_on: [chrome]
+    container_name: quality-forge-chrome-video
+    depends_on:
+      - chrome
     volumes:
-      - ./target/artifacts/videos:/videos
+      - ./artifacts/videos:/videos
     environment:
       DISPLAY_CONTAINER_NAME: chrome
       SE_NODE_GRID_URL: http://selenium-hub:4444
@@ -41,9 +62,11 @@ services:
 
   firefox-video:
     image: selenium/video:ffmpeg-8.0-20251101
-    depends_on: [firefox]
+    container_name: quality-forge-firefox-video
+    depends_on:
+      - firefox
     volumes:
-      - ./target/artifacts/videos:/videos
+      - ./artifacts/videos:/videos
     environment:
       DISPLAY_CONTAINER_NAME: firefox
       SE_NODE_GRID_URL: http://selenium-hub:4444
